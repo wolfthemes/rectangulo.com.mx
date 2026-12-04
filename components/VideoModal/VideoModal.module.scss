@@ -139,7 +139,11 @@
 	position: absolute;
 	top: 1.5rem;
 	right: 1.5rem;
-	z-index: 2;
+
+	// Above .layout (z-index: 2) — equal z-index would fall back to DOM
+	// order, where .layout (which comes after this button) would win and
+	// cover it, swallowing its clicks.
+	z-index: 3;
 	border: 0;
 	background: transparent;
 	color: inherit;
