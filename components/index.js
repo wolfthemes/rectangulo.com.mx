@@ -12,7 +12,6 @@ export { Footer } from './Footer';
 export { FormatDate } from './FormatDate';
 export { Header } from './Header';
 export { Heading } from './Heading';
-export { HomeCTA } from './HomeCTA';
 export { HomeExplore } from './HomeExplore';
 export { HomeFeaturedWork } from './HomeFeaturedWork';
 export { HomeHero } from './HomeHero';
