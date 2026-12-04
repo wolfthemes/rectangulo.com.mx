@@ -65,6 +65,8 @@
 
 .description {
 	max-width: 20rem;
+	font-family: var(--wpe--font-family--display);
 	font-size: fs(sm);
+	letter-spacing: 0.02em;
 	opacity: 0.6;
 }
