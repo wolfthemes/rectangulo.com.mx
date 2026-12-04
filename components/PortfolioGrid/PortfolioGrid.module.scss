@@ -35,6 +35,18 @@
 	text-decoration: none;
 }
 
+// Reset for the onOpen (button) variant — same visual result as the <Link>
+// above, just an interactive element with none of a <button>'s native chrome.
+button.link {
+	width: 100%;
+	border: 0;
+	padding: 0;
+	background: none;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
 .image {
 	position: relative;
 	width: 100%;

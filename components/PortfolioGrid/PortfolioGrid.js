@@ -15,25 +15,29 @@ let cx = classNames.bind(styles);
 const PLACEHOLDER_PROJECTS = [
 	{
 		title: 'Prospecto Zubba',
-		excerpt: 'Presentar la nueva identidad visual de Zubba mediante una campaña que reforzara el lanzamiento del producto y modernizara la percepción de la marca.',
+		excerpt:
+			'Presentar la nueva identidad visual de Zubba mediante una campaña que reforzara el lanzamiento del producto y modernizara la percepción de la marca.',
 		year: 2025,
 		image: '/images/stage-1/_1389483.jpg',
 	},
 	{
 		title: 'Donas Rösk',
-		excerpt: 'Generar una campaña digital que destacara la marca y diferenciara el producto dentro de su categoría.',
+		excerpt:
+			'Generar una campaña digital que destacara la marca y diferenciara el producto dentro de su categoría.',
 		year: 2024,
 		image: '/images/stage-1/_1389486.jpg',
 	},
 	{
 		title: 'Oh La Lashes',
-		excerpt: 'Presentar el programa de membresía de la marca comunicando sus beneficios de forma clara y reforzando la percepción premium de la experiencia.',
+		excerpt:
+			'Presentar el programa de membresía de la marca comunicando sus beneficios de forma clara y reforzando la percepción premium de la experiencia.',
 		year: 2025,
 		image: '/images/stage-1/_1389487.jpg',
 	},
 	{
 		title: 'DAC Congress',
-		excerpt: 'Realizamos una cobertura cinematográfica que integró conferencias, networking y momentos clave para generar contenido institucional y promocional de alto impacto.',
+		excerpt:
+			'Realizamos una cobertura cinematográfica que integró conferencias, networking y momentos clave para generar contenido institucional y promocional de alto impacto.',
 		year: 2025,
 		image: '/images/stage-1/_1389489.jpg',
 	},
@@ -42,7 +46,11 @@ const PLACEHOLDER_PROJECTS = [
 // `works`: undefined/null while the query hasn't resolved yet, [] once it has
 // and there's genuinely nothing published — only the latter falls back to
 // placeholders, so real posts never get preceded by a placeholder flash.
-export default function PortfolioGrid({ works }) {
+// `onOpen(index, rect)`: when given, a card opens an overlay in place
+// (pages/projects.js's ProjectViewer) instead of navigating — same
+// button + getBoundingClientRect() pattern as WorkFilmstrip.js's Tile.
+// Omitted, cards keep the plain <Link> navigation (e.g. project-archives.js).
+export default function PortfolioGrid({ works, onOpen }) {
 	const t = useT();
 	const projects = !works
 		? null
@@ -69,7 +77,7 @@ export default function PortfolioGrid({ works }) {
 			<Container>
 				{projects && (
 					<ul className={cx('grid')}>
-						{projects.map(({ title, excerpt, year, image, href, work }) => {
+						{projects.map(({ title, excerpt, year, image, href, work }, i) => {
 							const card = (
 								<>
 									<div className={cx('image')}>
@@ -90,7 +98,15 @@ export default function PortfolioGrid({ works }) {
 
 							return (
 								<li key={title} className={cx('card')}>
-									{href ? (
+									{onOpen && href ? (
+										<button
+											type="button"
+											className={cx('link')}
+											onClick={(e) => onOpen(i, e.currentTarget.getBoundingClientRect())}
+										>
+											{card}
+										</button>
+									) : href ? (
 										<Link href={href} className={cx('link')}>
 											{card}
 										</Link>
