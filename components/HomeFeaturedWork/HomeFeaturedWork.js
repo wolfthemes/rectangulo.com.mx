@@ -113,7 +113,22 @@ export default function HomeFeaturedWork({ works }) {
 		<section className={cx('component')}>
 			<Container>
 				<h2 className={cx('heading')}>
-					{t({ es: <>Trabajo<br />destacado</>, en: <>Featured<br />Work</> })}
+					{t({
+						es: (
+							<>
+								Trabajo
+								<br />
+								destacado
+							</>
+						),
+						en: (
+							<>
+								Featured
+								<br />
+								Work
+							</>
+						),
+					})}
 				</h2>
 
 				<div ref={layoutRef} className={cx('layout')}>
@@ -132,14 +147,17 @@ export default function HomeFeaturedWork({ works }) {
 											// PageTransition's capture-phase interceptor out of the way.
 											if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 											e.preventDefault();
-											// Only this item's own preview is a valid morph source — if this
-											// item isn't the hovered/active one (e.g. opened via keyboard
-											// focus + Enter without a hover), there's nothing on screen to
-											// morph from.
+											// The hovered preview's own rect is the ideal morph source, but
+											// activeIndex/ready are hover-tracking state that can lag behind
+											// a fast click (or never engage at all — keyboard focus + Enter,
+											// a click landing before the first mousemove sets `ready`) — fall
+											// back to the clicked row itself so the morph entrance always has
+											// a sourceRect and fires on every click, same as WorkFilmstrip's
+											// Tile already does unconditionally.
 											setSourceRect(
 												activeIndex === i && ready && previewRef.current
 													? previewRef.current.getBoundingClientRect()
-													: null
+													: e.currentTarget.getBoundingClientRect()
 											);
 											setOpenKey((k) => k + 1);
 											setViewing(i);
@@ -159,29 +177,33 @@ export default function HomeFeaturedWork({ works }) {
 					</ol>
 
 					<div
-					ref={previewRef}
-					className={cx('preview', { active: Boolean(active) && ready })}
-					aria-hidden="true"
-				>
+						ref={previewRef}
+						className={cx('preview', { active: Boolean(active) && ready })}
+						aria-hidden="true"
+					>
 						{active && <WorkItemMedia work={active} />}
 					</div>
 				</div>
 
 				<ProjectViewer
-				work={viewed}
-				sourceRect={sourceRect}
-				openKey={openKey}
-				onClose={() => {
-					setViewing(null);
-					// mouseenter/mouseleave only fire on real pointer movement, and the
-					// overlay appears over the link without the cursor moving — so the
-					// link never gets its mouseleave and stays "active" after closing.
-					// Clear it explicitly; the next real hover sets it again.
-					setActiveIndex(null);
-				}}
-				onPrev={viewing > 0 ? () => setViewing(viewing - 1) : undefined}
-				onNext={viewing != null && viewing < works.length - 1 ? () => setViewing(viewing + 1) : undefined}
-			/>
+					work={viewed}
+					sourceRect={sourceRect}
+					openKey={openKey}
+					onClose={() => {
+						setViewing(null);
+						// mouseenter/mouseleave only fire on real pointer movement, and the
+						// overlay appears over the link without the cursor moving — so the
+						// link never gets its mouseleave and stays "active" after closing.
+						// Clear it explicitly; the next real hover sets it again.
+						setActiveIndex(null);
+					}}
+					onPrev={viewing > 0 ? () => setViewing(viewing - 1) : undefined}
+					onNext={
+						viewing != null && viewing < works.length - 1
+							? () => setViewing(viewing + 1)
+							: undefined
+					}
+				/>
 
 				<Link href="/projects" className={`${cx('view-all')} link-underline`}>
 					{t({ es: 'Ver todo el trabajo', en: 'View all work' })} <span aria-hidden="true">→</span>
