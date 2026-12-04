@@ -19,6 +19,9 @@ export default function Footer({ title, menuItems }) {
 				    no separate full-bleed/colored band, just the lead element
 				    here on every page. */}
 				<div className={cx('band')}>
+					{/* Wordmark, doubled letters per the StretchPro brand trick —
+					    sits above the CTA heading, not below it. */}
+					<p className={cx('bandWordmark')}>Reectanguloo</p>
 					<Heading level="h2" className={cx('bandHeading')}>
 						<a href={`mailto:${CONTACT_EMAIL}`}>
 							{t({
@@ -39,8 +42,6 @@ export default function Footer({ title, menuItems }) {
 							})}
 						</a>
 					</Heading>
-					{/* Wordmark, doubled letters per the StretchPro brand trick. */}
-					<p className={cx('bandWordmark')}>Reectanguloo</p>
 				</div>
 
 				<div className={cx('top')}>

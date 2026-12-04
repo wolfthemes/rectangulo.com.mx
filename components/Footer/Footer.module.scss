@@ -17,7 +17,7 @@
 }
 
 .bandHeading {
-	margin: 0;
+	margin: 1.5rem 0 0;
 
 	// Dossier reference uses Gotham Black here, not StretchPro — StretchPro
 	// is reserved for the "RECTANGULO" wordmark/logo below it.
@@ -38,7 +38,7 @@
 }
 
 .bandWordmark {
-	margin: 1.5rem 0 0;
+	margin: 0;
 	font-family: var(--wpe--font-family--display);
 	color: $c-base;
 	font-size: clamp(1.125rem, 2.5vw, 1.75rem);
