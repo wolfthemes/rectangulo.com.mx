@@ -160,11 +160,21 @@ const ThumbnailShader = forwardRef(function ThumbnailShader({ work }, ref) {
 
 		if (isVideo && videoElRef.current) {
 			const video = videoElRef.current;
+			// Without this, WebGL refuses to upload the video's frames as a
+			// texture at all ("video element contains cross-origin data") —
+			// the backend is a different origin than the frontend, and plain
+			// <video> playback doesn't need CORS clearance the way reading
+			// pixel data into a canvas/texture does. Requires the media host
+			// to actually send Access-Control-Allow-Origin for this to
+			// succeed; if it doesn't, the video fails to load instead.
+			video.crossOrigin = 'anonymous';
 			video.src = videoUrl;
 			video.play().catch(() => {});
 			apply(new THREE.VideoTexture(video));
 		} else if (imageUrl) {
-			new THREE.TextureLoader().load(imageUrl, apply);
+			const loader = new THREE.TextureLoader();
+			loader.setCrossOrigin('anonymous');
+			loader.load(imageUrl, apply);
 		}
 
 		return () => {
