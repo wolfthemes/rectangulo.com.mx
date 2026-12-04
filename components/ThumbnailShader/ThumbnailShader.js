@@ -7,6 +7,17 @@ import styles from './ThumbnailShader.module.scss';
 
 let cx = classNames.bind(styles);
 
+// Routes video/image requests through pages/api/media-proxy.js instead of
+// hitting the WordPress host directly — the backend doesn't send
+// Access-Control-Allow-Origin on /wp-content/uploads/*, which taints any
+// <canvas>/WebGL texture read from it cross-origin ("the video element
+// contains cross-origin data" / a permanently black texture). Proxying
+// through our own origin sidesteps that entirely; see the proxy route's own
+// comment for why a backend-side CORS fix isn't available here.
+function proxiedUrl(url) {
+	return `/api/media-proxy?url=${encodeURIComponent(url)}`;
+}
+
 // Ported from wolf-supertheme's StretchEffect (dev/wp-env/themes/wolf-supertheme/
 // assets/js/t/overable/interactive-links/StretchEffect.js) — same vertex-shader
 // "jelly stretch" deformation. The reference derived its own uOffset from a
@@ -160,29 +171,15 @@ const ThumbnailShader = forwardRef(function ThumbnailShader({ work }, ref) {
 
 		if (isVideo && videoElRef.current) {
 			const video = videoElRef.current;
-			// Without this, WebGL refuses to upload the video's frames as a
-			// texture at all ("video element contains cross-origin data") —
-			// the backend is a different origin than the frontend, and plain
-			// <video> playback doesn't need CORS clearance the way reading
-			// pixel data into a canvas/texture does. Requires the media host
-			// to actually send Access-Control-Allow-Origin for this to
-			// succeed; if it doesn't, the video fails to load (silently, as
-			// far as this component can tell — see the error listener below)
-			// instead, leaving the texture permanently black.
-			video.crossOrigin = 'anonymous';
 			video.addEventListener('error', () => {
 				if (cancelled) return;
-				// Surfaces an otherwise silent load failure (most likely
-				// missing CORS headers on the media host).
 				console.error('ThumbnailShader: video failed to load', videoUrl, video.error);
 			});
-			video.src = videoUrl;
+			video.src = proxiedUrl(videoUrl);
 			video.play().catch(() => {});
 			apply(new THREE.VideoTexture(video));
 		} else if (imageUrl) {
-			const loader = new THREE.TextureLoader();
-			loader.setCrossOrigin('anonymous');
-			loader.load(imageUrl, apply, undefined, (error) => {
+			new THREE.TextureLoader().load(proxiedUrl(imageUrl), apply, undefined, (error) => {
 				if (cancelled) return;
 				console.error('ThumbnailShader: image failed to load', imageUrl, error);
 			});
