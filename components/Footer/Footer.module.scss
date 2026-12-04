@@ -8,9 +8,9 @@
 	padding-bottom: var(--wpe--section--padding-y);
 }
 
-// Part of the footer's own content flow now (inside the same Container as
-// .top), not a separate full-bleed/colored section — just the lead element,
-// left-aligned, above the nav/columns.
+// Part of the footer's own content flow now (inside .top's first/nav
+// column), not a separate full-bleed/colored section — just the lead
+// element, left-aligned, stacked above the nav in that same column.
 .band {
 	margin-bottom: 2.5rem;
 	text-align: left;
@@ -59,6 +59,12 @@
 		grid-template-columns: 2fr 1fr 1fr;
 		gap: 2rem;
 	}
+}
+
+// Wraps .band + the nav so both share .top's first grid column (plain
+// block stacking — .band's own margin-bottom is the gap between them).
+.navColumn {
+	min-width: 0;
 }
 
 // Big stacked site nav, e.g. "WORK / ABOUT / CONTACT" — layout only, the

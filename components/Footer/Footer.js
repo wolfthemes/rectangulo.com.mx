@@ -14,38 +14,40 @@ export default function Footer({ title, menuItems }) {
 	return (
 		<footer id="contact" className={`${cx('component')} grain`}>
 			<Container>
-				{/* Client revision (Footer CTA): "Let's Work Together" lives
-				    inside the footer's own content flow now, above the nav —
-				    no separate full-bleed/colored band, just the lead element
-				    here on every page. */}
-				<div className={cx('band')}>
-					{/* Wordmark, doubled letters per the StretchPro brand trick —
-					    sits above the CTA heading, not below it. */}
-					<p className={cx('bandWordmark')}>Reectanguloo</p>
-					<Heading level="h2" className={cx('bandHeading')}>
-						<a href={`mailto:${CONTACT_EMAIL}`}>
-							{t({
-								es: (
-									<>
-										Trabajemos
-										<br />
-										juntos
-									</>
-								),
-								en: (
-									<>
-										Let&rsquo;s work
-										<br />
-										together
-									</>
-								),
-							})}
-						</a>
-					</Heading>
-				</div>
-
 				<div className={cx('top')}>
-					<NavigationMenu className={cx('nav')} menuItems={menuItems} />
+					<div className={cx('navColumn')}>
+						{/* Client revision (Footer CTA): "Let's Work Together" lives
+						    inside the footer's own content flow now, above the nav,
+						    in the same column — no separate full-bleed/colored band,
+						    just the lead element here on every page. */}
+						<div className={cx('band')}>
+							{/* Wordmark, doubled letters per the StretchPro brand trick —
+							    sits above the CTA heading, not below it. */}
+							<p className={cx('bandWordmark')}>Reectanguloo</p>
+							<Heading level="h2" className={cx('bandHeading')}>
+								<a href={`mailto:${CONTACT_EMAIL}`}>
+									{t({
+										es: (
+											<>
+												Trabajemos
+												<br />
+												juntos
+											</>
+										),
+										en: (
+											<>
+												Let&rsquo;s work
+												<br />
+												together
+											</>
+										),
+									})}
+								</a>
+							</Heading>
+						</div>
+
+						<NavigationMenu className={cx('nav')} menuItems={menuItems} />
+					</div>
 
 					<div className={cx('column')}>
 						<h2 className={cx('heading')}>{t({ es: 'Contáctanos', en: 'Get in touch' })}</h2>
