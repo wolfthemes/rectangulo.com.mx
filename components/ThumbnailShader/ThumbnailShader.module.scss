@@ -1,3 +1,11 @@
+// `grain`'s own :where(.grain) (styles/_utilities.scss) supplies
+// position: relative + z-index: 0 — this just needs to actually fill
+// .preview, which a bare div's auto height wouldn't do on its own.
+.root {
+	width: 100%;
+	height: 100%;
+}
+
 .canvas {
 	display: block;
 	width: 100%;

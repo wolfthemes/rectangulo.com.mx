@@ -18,13 +18,17 @@ function proxiedUrl(url) {
 	return `/api/media-proxy?url=${encodeURIComponent(url)}`;
 }
 
-// Ported from wolf-supertheme's StretchEffect (dev/wp-env/themes/wolf-supertheme/
-// assets/js/t/overable/interactive-links/StretchEffect.js) — same vertex-shader
-// "jelly stretch" deformation. The reference derived its own uOffset from a
-// GSAP-tweened plane position lagging behind the cursor across a page-wide
-// canvas; HomeFeaturedWork.js already runs an equivalent lerp loop for the
-// preview's own CSS position, so this just exposes setOffset() for that same
-// per-frame lag via a ref instead of tracking the mouse a second time.
+// Ported from wolf-supertheme's RGBShiftEffect (dev/wp-env/themes/wolf-supertheme/
+// assets/js/t/overable/interactive-links/RGBShiftEffect.js) — same vertex-shader
+// "jelly stretch" deformation as its sibling StretchEffect, but the fragment
+// shader samples the red channel offset from green/blue instead of cropping
+// in, reading as a chromatic-aberration streak in the direction of the lag
+// rather than a geometric stretch. The reference derived its own uOffset
+// from a GSAP-tweened plane position lagging behind the cursor across a
+// page-wide canvas; HomeFeaturedWork.js already runs an equivalent lerp loop
+// for the preview's own CSS position, so this just exposes setOffset() for
+// that same per-frame lag via a ref instead of tracking the mouse a second
+// time.
 const VERTEX_SHADER = `
 	uniform vec2 uOffset;
 
@@ -44,25 +48,23 @@ const VERTEX_SHADER = `
 	}
 `;
 
-// ponytail: no object-fit: cover equivalent — the plane always matches the
-// canvas's own aspect ratio, so a texture whose natural ratio differs from
-// the preview box stretches rather than crops. Add a uImageSize/uQuadSize
-// UV correction here if art-directed cropping turns out to matter.
 const FRAGMENT_SHADER = `
 	uniform sampler2D uTexture;
 	uniform bool uHasTexture;
 	uniform float uAlpha;
+	uniform vec2 uOffset;
 
 	varying vec2 vUv;
 
-	vec2 scaleUV(vec2 uv, float scale) {
-		float center = 0.5;
-		return ((uv - center) * scale) + center;
+	vec3 rgbShift(vec2 uv, vec2 offset) {
+		float r = texture2D(uTexture, uv + offset).r;
+		vec2 gb = texture2D(uTexture, uv).gb;
+		return vec3(r, gb);
 	}
 
 	void main() {
 		if (!uHasTexture) discard;
-		vec3 color = texture2D(uTexture, scaleUV(vUv, 0.92)).rgb;
+		vec3 color = rgbShift(vUv, uOffset);
 		gl_FragColor = vec4(color, uAlpha);
 	}
 `;
@@ -151,46 +153,59 @@ const ThumbnailShader = forwardRef(function ThumbnailShader({ work }, ref) {
 		};
 	}, []);
 
-	// Texture: a VideoTexture fed by the hidden autoplaying <video> when this
-	// work has a self-hosted video, else a plain image texture — swapped
-	// whenever the hovered work changes without tearing down the renderer.
+	// Texture: the featured image loads and applies immediately — otherwise
+	// a video, freshly mounted, has nothing to show until it's buffered and
+	// decoded its first frame, leaving a black rectangle in the meantime
+	// (same reasoning as WorkItemMedia's own VideoBackground: keep the
+	// image underneath, only swap to the video once it's actually playing).
 	useEffect(() => {
 		const three = threeRef.current;
 		if (!three) return undefined;
 
 		let cancelled = false;
-		let texture;
+		let activeTexture;
 
 		const apply = (t) => {
 			if (cancelled || !threeRef.current) return;
 			t.colorSpace = THREE.SRGBColorSpace;
-			texture = t;
+			// Dispose whatever this is superseding (the image, once the video
+			// takes over) rather than leaking it.
+			const prev = threeRef.current.uniforms.uTexture.value;
+			if (prev && prev !== t) prev.dispose();
+			activeTexture = t;
 			threeRef.current.uniforms.uTexture.value = t;
 			threeRef.current.uniforms.uHasTexture.value = true;
 		};
 
-		if (isVideo && videoElRef.current) {
-			const video = videoElRef.current;
-			video.addEventListener('error', () => {
-				if (cancelled) return;
-				console.error('ThumbnailShader: video failed to load', videoUrl, video.error);
-			});
-			video.src = proxiedUrl(videoUrl);
-			video.play().catch(() => {});
-			apply(new THREE.VideoTexture(video));
-		} else if (imageUrl) {
+		if (imageUrl) {
 			new THREE.TextureLoader().load(proxiedUrl(imageUrl), apply, undefined, (error) => {
 				if (cancelled) return;
 				console.error('ThumbnailShader: image failed to load', imageUrl, error);
 			});
 		}
 
+		let onPlaying;
+		if (isVideo && videoElRef.current) {
+			const video = videoElRef.current;
+			onPlaying = () => apply(new THREE.VideoTexture(video));
+			video.addEventListener('playing', onPlaying);
+			video.addEventListener('error', () => {
+				if (cancelled) return;
+				console.error('ThumbnailShader: video failed to load', videoUrl, video.error);
+			});
+			video.src = proxiedUrl(videoUrl);
+			video.play().catch(() => {});
+		}
+
 		return () => {
 			cancelled = true;
+			if (isVideo && videoElRef.current && onPlaying) {
+				videoElRef.current.removeEventListener('playing', onPlaying);
+			}
 			three.uniforms.uHasTexture.value = false;
 			// Only the now-superseded texture, not one a later effect run
 			// already swapped in — this cleanup can fire after that happens.
-			if (three.uniforms.uTexture.value === texture) texture?.dispose();
+			if (three.uniforms.uTexture.value === activeTexture) activeTexture?.dispose();
 		};
 	}, [isVideo, videoUrl, imageUrl]);
 
@@ -205,13 +220,17 @@ const ThumbnailShader = forwardRef(function ThumbnailShader({ work }, ref) {
 	);
 
 	return (
-		<>
+		// `grain` (styles/_utilities.scss) wraps the canvas rather than being
+		// applied to it directly: ::before/::after generated content isn't
+		// reliably rendered on <canvas> (a replaced element) across browsers,
+		// so the noise texture needs its own plain element to attach to.
+		<div className={`${cx('root')} grain`}>
 			<canvas ref={canvasRef} className={cx('canvas')} />
 			{/* Not display:none — some browsers stop decoding/playing a video
 			    that isn't actually rendered, which would starve the texture of
 			    new frames. Kept technically visible but imperceptible instead. */}
 			{isVideo && <video ref={videoElRef} className={cx('hiddenVideo')} muted loop playsInline />}
-		</>
+		</div>
 	);
 });
 
