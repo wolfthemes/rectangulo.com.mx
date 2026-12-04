@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import classNames from 'classnames/bind';
 import { VIDEO_FILE_PATTERN } from '../../constants/media';
 import { getSafeEmbedUrl, getSafeHttpUrl } from '../../utils/urls';
@@ -15,7 +16,16 @@ const CLOSE_FADE_MS = 400;
 
 // Native <dialog>: showModal() gives focus trap, Esc-to-close and inert
 // background for free. `children` renders beside the video (project info).
-export default function VideoModal({ open, onClose, src, title, children, sourceRect, poster, openKey }) {
+export default function VideoModal({
+	open,
+	onClose,
+	src,
+	title,
+	children,
+	sourceRect,
+	poster,
+	openKey,
+}) {
 	const ref = useRef(null);
 	const videoBoxRef = useRef(null);
 	const curtainRef = useRef(null);
@@ -40,7 +50,11 @@ export default function VideoModal({ open, onClose, src, title, children, source
 	const ytId = fileUrl ? null : youtubeId(src);
 	// A plain youtube.com/watch?v= URL won't play in an <iframe> — only the
 	// /embed/ form does (same rewrite single-work.js's inline player uses).
-	const embedUrl = fileUrl ? null : ytId ? `https://www.youtube.com/embed/${ytId}` : getSafeEmbedUrl(src);
+	const embedUrl = fileUrl
+		? null
+		: ytId
+			? `https://www.youtube.com/embed/${ytId}`
+			: getSafeEmbedUrl(src);
 	// The thumbnail-morph clone: starts at the caller-supplied sourceRect
 	// (where the hover preview was on screen), then gets nudged to the video
 	// slot's own rect a frame later so the CSS transition has something to
@@ -97,13 +111,18 @@ export default function VideoModal({ open, onClose, src, title, children, source
 
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if (sourceRect && poster && !reduce) {
-			// Both state updates deferred into rAF callbacks, not called
-			// directly in the effect body: the first paints the clone at
-			// sourceRect, the second (a frame later) nudges it to the video
-			// slot's rect so the CSS transition has something to animate
-			// between.
+			// The clone has to actually be PAINTED at sourceRect before the
+			// second update nudges it to the target rect, or the CSS
+			// transition has no committed "from" state to animate away from
+			// and the two positions collapse into a single, unanimated frame
+			// (the classic FLIP-via-React-state race). A plain setMorphRect
+			// inside a rAF callback doesn't guarantee that: React 18 can defer
+			// the commit past the callback's return, so the following rAF can
+			// fire before the browser has painted it. flushSync forces this
+			// first update to commit synchronously, so the rAF that follows
+			// is guaranteed to run only after it's been painted.
 			requestAnimationFrame(() => {
-				setMorphRect(sourceRect);
+				flushSync(() => setMorphRect(sourceRect));
 				requestAnimationFrame(() => {
 					// The video's own box, not .media's padded container — they
 					// have to land on the exact same rect for the swap to read as
@@ -184,7 +203,12 @@ export default function VideoModal({ open, onClose, src, title, children, source
 					className={cx('morph')}
 					src={poster}
 					alt=""
-					style={{ left: morphRect.left, top: morphRect.top, width: morphRect.width, height: morphRect.height }}
+					style={{
+						left: morphRect.left,
+						top: morphRect.top,
+						width: morphRect.width,
+						height: morphRect.height,
+					}}
 					onTransitionEnd={(e) => {
 						// Four properties transition together (left/top/width/height) —
 						// react to just one so this doesn't fire (and no-op) four times.
