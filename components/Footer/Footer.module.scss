@@ -14,7 +14,7 @@
 	padding-top: clamp(3rem, 8vw, 6rem);
 	padding-bottom: clamp(3rem, 8vw, 6rem);
 	margin-bottom: 3rem;
-	text-align: center;
+	text-align: left;
 }
 
 .bandHeading {
@@ -26,7 +26,7 @@
 	font-weight: 900;
 	color: $c-ink;
 	line-height: 0.95;
-	font-size: clamp(2.5rem, 9vw, 6rem);
+	font-size: clamp(1.5rem, 4.5vw, 3rem);
 	letter-spacing: -0.02em;
 
 	a {
