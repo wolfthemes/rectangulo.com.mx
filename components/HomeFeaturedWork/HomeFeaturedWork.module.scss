@@ -88,18 +88,21 @@
 	pointer-events: none;
 
 	@media (min-width: $breakpoint-medium) {
-		width: 24rem;
+		width: 30rem;
 		flex-shrink: 0;
 	}
 
 	// Desktop + mouse only (matches HomeFeaturedWork.js's FOLLOW_QUERY):
 	// fixed and transform-driven by mousemove instead of sticky, so it can
 	// trail the cursor through the list rather than sit in one spot.
+	// Significantly larger than the sticky fallback above (brief: "more
+	// visually impactful") — safe to go bigger here since it already
+	// follows the cursor instead of competing with the list for space.
 	@media (width >= 1024px) and (hover: hover) and (pointer: fine) {
 		position: fixed;
 		top: 0;
 		left: 0;
-		width: 24rem;
+		width: 38rem;
 	}
 
 	&.active {

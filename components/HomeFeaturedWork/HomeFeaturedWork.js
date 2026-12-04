@@ -69,9 +69,11 @@ export default function HomeFeaturedWork({ works }) {
 
 		const onMove = (e) => {
 			if (!mq.matches) return;
-			// Offset so the preview sits beside the cursor, not under it.
-			target.x = e.clientX + 32;
-			target.y = e.clientY - 120;
+			// Offset so the preview sits beside the cursor, not under it —
+			// re-tuned for the larger (38rem-wide) preview so it stays clear
+			// of the cursor and doesn't overshoot the viewport top as easily.
+			target.x = e.clientX + 40;
+			target.y = e.clientY - 170;
 			if (!started) {
 				// First move: jump straight there instead of lerping in from (0,0).
 				current.x = target.x;
