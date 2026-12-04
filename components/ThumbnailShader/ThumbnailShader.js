@@ -166,15 +166,26 @@ const ThumbnailShader = forwardRef(function ThumbnailShader({ work }, ref) {
 			// <video> playback doesn't need CORS clearance the way reading
 			// pixel data into a canvas/texture does. Requires the media host
 			// to actually send Access-Control-Allow-Origin for this to
-			// succeed; if it doesn't, the video fails to load instead.
+			// succeed; if it doesn't, the video fails to load (silently, as
+			// far as this component can tell — see the error listener below)
+			// instead, leaving the texture permanently black.
 			video.crossOrigin = 'anonymous';
+			video.addEventListener('error', () => {
+				if (cancelled) return;
+				// Surfaces an otherwise silent load failure (most likely
+				// missing CORS headers on the media host).
+				console.error('ThumbnailShader: video failed to load', videoUrl, video.error);
+			});
 			video.src = videoUrl;
 			video.play().catch(() => {});
 			apply(new THREE.VideoTexture(video));
 		} else if (imageUrl) {
 			const loader = new THREE.TextureLoader();
 			loader.setCrossOrigin('anonymous');
-			loader.load(imageUrl, apply);
+			loader.load(imageUrl, apply, undefined, (error) => {
+				if (cancelled) return;
+				console.error('ThumbnailShader: image failed to load', imageUrl, error);
+			});
 		}
 
 		return () => {
