@@ -44,18 +44,23 @@
 	--wpe--code--color: var(--wpe--color--white);
 	--wpe--code--background-color: var(--wpe--color--neutral);
 	--wpe--header--color: var(--wpe--color--white);
-	--wpe--header--background-color: var(--wpe--color--black);
+	--wpe--header--background-color: var(--wpe--color--accent--dark);
 	--wpe--navigation-menu--color: var(--wpe--color--white);
 	--wpe--navigation-menu--color--hover: var(--wpe--color--accent);
 	--wpe--navigation-menu--background-color: transparent;
 	--wpe--dropdown--background-color: var(--wpe--color--offwhite);
 	--wpe--main--color: var(--wpe--color--white);
-	--wpe--main--background-color: var(--wpe--color--black);
+
+	// Client revision 03: red background site-wide — the darkest of the 3
+	// approved shades, not the brighter --wpe--color--accent itself, so that
+	// accent (links/hover) and white text both stay legible against it.
+	--wpe--main--background-color: var(--wpe--color--accent--dark);
 	--wpe--footer--color: var(--wpe--color--white);
 
-	// True black, not --wpe--color--black (#171717) — Header/Main use that
-	// shade too, so the footer needs to read as visibly darker, not blend in.
-	--wpe--footer--background-color: #000;
+	// Same red as Header/Main, not a separate near-black — the footer no
+	// longer needs to read as visibly darker now that the whole site shares
+	// one red background.
+	--wpe--footer--background-color: var(--wpe--color--accent--dark);
 	--wpe--heading--color: var(--wpe--color--white);
 	--wpe--border--light: 1px solid var(--wpe--color--neutral);
 	--wpe--border--extra-light: 1px solid rgba(255, 255, 255, 0.08);
