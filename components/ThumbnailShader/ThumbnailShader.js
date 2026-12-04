@@ -18,17 +18,13 @@ function proxiedUrl(url) {
 	return `/api/media-proxy?url=${encodeURIComponent(url)}`;
 }
 
-// Ported from wolf-supertheme's RGBShiftEffect (dev/wp-env/themes/wolf-supertheme/
-// assets/js/t/overable/interactive-links/RGBShiftEffect.js) — same vertex-shader
-// "jelly stretch" deformation as its sibling StretchEffect, but the fragment
-// shader samples the red channel offset from green/blue instead of cropping
-// in, reading as a chromatic-aberration streak in the direction of the lag
-// rather than a geometric stretch. The reference derived its own uOffset
-// from a GSAP-tweened plane position lagging behind the cursor across a
-// page-wide canvas; HomeFeaturedWork.js already runs an equivalent lerp loop
-// for the preview's own CSS position, so this just exposes setOffset() for
-// that same per-frame lag via a ref instead of tracking the mouse a second
-// time.
+// Ported from wolf-supertheme's StretchEffect (dev/wp-env/themes/wolf-supertheme/
+// assets/js/t/overable/interactive-links/StretchEffect.js) — same vertex-shader
+// "jelly stretch" deformation. The reference derived its own uOffset from a
+// GSAP-tweened plane position lagging behind the cursor across a page-wide
+// canvas; HomeFeaturedWork.js already runs an equivalent lerp loop for the
+// preview's own CSS position, so this just exposes setOffset() for that same
+// per-frame lag via a ref instead of tracking the mouse a second time.
 const VERTEX_SHADER = `
 	uniform vec2 uOffset;
 
@@ -48,23 +44,25 @@ const VERTEX_SHADER = `
 	}
 `;
 
+// ponytail: no object-fit: cover equivalent — the plane always matches the
+// canvas's own aspect ratio, so a texture whose natural ratio differs from
+// the preview box stretches rather than crops. Add a uImageSize/uQuadSize
+// UV correction here if art-directed cropping turns out to matter.
 const FRAGMENT_SHADER = `
 	uniform sampler2D uTexture;
 	uniform bool uHasTexture;
 	uniform float uAlpha;
-	uniform vec2 uOffset;
 
 	varying vec2 vUv;
 
-	vec3 rgbShift(vec2 uv, vec2 offset) {
-		float r = texture2D(uTexture, uv + offset).r;
-		vec2 gb = texture2D(uTexture, uv).gb;
-		return vec3(r, gb);
+	vec2 scaleUV(vec2 uv, float scale) {
+		float center = 0.5;
+		return ((uv - center) * scale) + center;
 	}
 
 	void main() {
 		if (!uHasTexture) discard;
-		vec3 color = rgbShift(vUv, uOffset);
+		vec3 color = texture2D(uTexture, scaleUV(vUv, 0.92)).rgb;
 		gl_FragColor = vec4(color, uAlpha);
 	}
 `;
