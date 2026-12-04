@@ -21,10 +21,12 @@ const FOLLOW_QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)
 const LERP = 0.15;
 
 // How hard ThumbnailShader's RGBShiftEffect reacts to the preview's own lag
-// behind the cursor (below) — this directly offsets a UV coordinate, so it
-// wants a much smaller value than a geometric stretch would (0.6 shifts the
-// red channel a full 60% of the texture away); tune to taste.
-const SHADER_STRENGTH = 0.08;
+// behind the cursor (below) — this directly offsets a UV coordinate. 0.08
+// turned out imperceptible in practice: LERP's steady-state lag is small
+// except for a brief beat right after a fast mouse flick, so the effective
+// offset rarely got large enough to read as a visible color fringe. Tune to
+// taste — higher reads as a stronger/more constant smear.
+const SHADER_STRENGTH = 0.5;
 
 // Brief section 05/06: a curated, numbered selection (not the full archive —
 // that's /projects) with a hover preview; a click opens the ProjectViewer
