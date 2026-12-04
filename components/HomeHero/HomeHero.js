@@ -67,7 +67,8 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 	// WP's menu query can append ghost items without a __typename (see NavigationMenu).
 	// Brief (HOME - Initial Layout): this nav carries only Work, Projects, About.
 	const navItems = menuItems.filter(
-		(item) => item.__typename && item.path && !HIDDEN_NAV_PATHS.includes(item.path.replace(/\/+$/, ''))
+		(item) =>
+			item.__typename && item.path && !HIDDEN_NAV_PATHS.includes(item.path.replace(/\/+$/, ''))
 	);
 	// Mobile hamburger (MobileNav) isn't scroll-gated like `.social` below —
 	// a mobile visitor needs a way to navigate before they've scrolled at
@@ -196,7 +197,14 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 			// not at the exact same instant.
 			await Promise.all([
 				gsap.to(curtain, { yPercent: -100, duration: 0.8, ease: 'power2.inOut', delay: 0.15 }),
-				gsap.to(chars, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.04, delay: 0.35 }),
+				gsap.to(chars, {
+					opacity: 1,
+					y: 0,
+					duration: 0.5,
+					ease: 'power3.out',
+					stagger: 0.04,
+					delay: 0.35,
+				}),
 			]);
 			if (cancelled) return;
 			await Promise.all([gsap.to({}, { duration: 0.3 }), waitForVideo(reel)]);
@@ -215,7 +223,11 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 			introDone.current = true;
 			const restBottom = wordmark.getBoundingClientRect().bottom + 12;
 			gsap.set([social, nav].filter(Boolean), { top: restBottom });
-			await gsap.to([social, nav].filter(Boolean), { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
+			await gsap.to([social, nav].filter(Boolean), {
+				autoAlpha: 1,
+				duration: 0.3,
+				ease: 'power2.out',
+			});
 			if (cancelled) return;
 			setIntroFinished(true);
 			lenis?.start();
@@ -307,13 +319,25 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 	}, []);
 
 	return (
-		<section ref={sectionRef} className={cx('component')} style={{ height: `${SECTION_VH * 100}vh` }}>
+		<section
+			ref={sectionRef}
+			className={cx('component')}
+			style={{ height: `${SECTION_VH * 100}vh` }}
+		>
 			{/* No grain here (brief: GENERAL - Cinematic Grain Texture) — the
 			    hero video keeps its original, untouched appearance; every
 			    other section carries the `grain` utility instead. */}
 			<div className={cx('pinned')}>
 				{demoreelUrl ? (
-					<video ref={reelRef} className={cx('reel')} src={demoreelUrl} autoPlay muted loop playsInline />
+					<video
+						ref={reelRef}
+						className={cx('reel')}
+						src={demoreelUrl}
+						autoPlay
+						muted
+						loop
+						playsInline
+					/>
 				) : (
 					<div ref={reelRef} className={cx('reel', 'reel--placeholder')} />
 				)}
@@ -326,44 +350,6 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 				<div className={cx('lines')} aria-hidden="true" />
 				<div ref={curtainRef} className={cx('curtain')} aria-hidden="true" />
 
-				{/* Wordmark/social/nav stay position:fixed past the pin release (see
-				    .wordmark's own comment) and keep sitting over whatever page
-				    content scrolls underneath — a plain dark fade so light section
-				    backgrounds don't collide with their white text. */}
-				<div className={cx('stickyFade')} aria-hidden="true" />
-
-				{/* The page's real h1 — Header's own logo is hidden on HOME (see
-				    pages/index.js), so this is the only brand mark left. Built by
-				    hand instead of SplitType (see WORDMARK_UNITS above for why) and
-				    revealed by the load-in intro's own GSAP timeline above, not the
-				    shared .is-animated-chars/IntersectionObserver combo — that one's
-				    tuned for a scroll-triggered reveal elsewhere, this needs a
-				    one-time reveal gated to the curtain lifting. */}
-				<h1 ref={wordmarkRef} className={cx('wordmark')}>
-					{WORDMARK_UNITS.map((unit, i) => (
-						<span key={i} className="char">
-							{unit}
-						</span>
-					))}
-				</h1>
-
-				<MobileNav className={cx('mobileNav', { visible: introFinished })} menuItems={menuItems} />
-
-				<div ref={socialRef} className={cx('social')} style={{ visibility: 'hidden' }}>
-					{SOCIAL_LINKS.map(({ short, label, href }) => (
-						<a key={short} href={href} target="_blank" rel="noreferrer" aria-label={label}>{short}</a>
-					))}
-				</div>
-
-				<div ref={navRef} className={cx('nav')} style={{ visibility: 'hidden' }}>
-					<nav className={cx('menu')} aria-label="Hero">
-						{navItems.map(({ id, path, label }) => (
-							<Link key={id ?? path} href={path}>{t(NAV_LABELS[path.replace(/\/+$/, '')]) ?? label}</Link>
-						))}
-					</nav>
-					<LanguageSwitcher />
-				</div>
-
 				<div ref={statementRef} className={cx('statement')} style={{ visibility: 'hidden' }}>
 					<p>{statement}</p>
 					{/* ponytail: no full-demoreel lightbox built yet (brief section
@@ -375,9 +361,61 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 					</DrawButton>
 				</div>
 
-				<div ref={scrollCueRef} className={cx('scrollCue')} aria-hidden="true" style={{ visibility: 'hidden' }}>
+				<div
+					ref={scrollCueRef}
+					className={cx('scrollCue')}
+					aria-hidden="true"
+					style={{ visibility: 'hidden' }}
+				>
 					{t({ es: 'Scroll', en: 'Scroll' })}
 				</div>
+			</div>
+
+			{/* Outside .pinned (and its overflow: hidden) on purpose: a
+			    position:fixed descendant of an overflow:hidden ancestor is
+			    clipped to that ancestor's own rendered box, not the viewport —
+			    .pinned (position:sticky) unsticks and scrolls away only ~50vh
+			    into this 150vh section (SECTION_VH), so anything meant to stay
+			    fixed for the rest of the page (see .wordmark's own comment)
+			    would start getting clipped away the moment .pinned's box
+			    scrolled out of view, regardless of which section happened to be
+			    on screen at that scroll depth. */}
+			<div className={cx('stickyFade')} aria-hidden="true" />
+
+			{/* The page's real h1 — Header's own logo is hidden on HOME (see
+			    pages/index.js), so this is the only brand mark left. Built by
+			    hand instead of SplitType (see WORDMARK_UNITS above for why) and
+			    revealed by the load-in intro's own GSAP timeline above, not the
+			    shared .is-animated-chars/IntersectionObserver combo — that one's
+			    tuned for a scroll-triggered reveal elsewhere, this needs a
+			    one-time reveal gated to the curtain lifting. */}
+			<h1 ref={wordmarkRef} className={cx('wordmark')}>
+				{WORDMARK_UNITS.map((unit, i) => (
+					<span key={i} className="char">
+						{unit}
+					</span>
+				))}
+			</h1>
+
+			<MobileNav className={cx('mobileNav', { visible: introFinished })} menuItems={menuItems} />
+
+			<div ref={socialRef} className={cx('social')} style={{ visibility: 'hidden' }}>
+				{SOCIAL_LINKS.map(({ short, label, href }) => (
+					<a key={short} href={href} target="_blank" rel="noreferrer" aria-label={label}>
+						{short}
+					</a>
+				))}
+			</div>
+
+			<div ref={navRef} className={cx('nav')} style={{ visibility: 'hidden' }}>
+				<nav className={cx('menu')} aria-label="Hero">
+					{navItems.map(({ id, path, label }) => (
+						<Link key={id ?? path} href={path}>
+							{t(NAV_LABELS[path.replace(/\/+$/, '')]) ?? label}
+						</Link>
+					))}
+				</nav>
+				<LanguageSwitcher />
 			</div>
 		</section>
 	);
