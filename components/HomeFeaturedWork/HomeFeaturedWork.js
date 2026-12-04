@@ -4,6 +4,7 @@ import { gql } from '@apollo/client';
 import classNames from 'classnames/bind';
 import { Container } from '../Container';
 import { ProjectViewer } from '../ProjectViewer';
+import { ThumbnailShader } from '../ThumbnailShader';
 import { WorkItemMedia } from '../WorkItemMedia';
 import { useT } from '../../lib/i18n';
 import styles from './HomeFeaturedWork.module.scss';
@@ -18,6 +19,12 @@ const FOLLOW_QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)
 // How much of the remaining distance to the cursor the preview closes per
 // frame — lower trails more, 1 would be an instant snap (no lerp at all).
 const LERP = 0.15;
+
+// How hard ThumbnailShader's StretchEffect reacts to the preview's own lag
+// behind the cursor (below) — higher stretches more dramatically. Back to
+// the value that already read well before briefly trying RGBShiftEffect
+// (which wanted a much smaller number — see git history if swapping again).
+const SHADER_STRENGTH = 0.6;
 
 // Brief section 05/06: a curated, numbered selection (not the full archive —
 // that's /projects) with a hover preview; a click opens the ProjectViewer
@@ -38,6 +45,7 @@ export default function HomeFeaturedWork({ works }) {
 	const [ready, setReady] = useState(false);
 	const layoutRef = useRef(null);
 	const previewRef = useRef(null);
+	const shaderRef = useRef(null);
 	// Captured at click time: seeds ProjectViewer's thumbnail-morph entrance.
 	const [sourceRect, setSourceRect] = useState(null);
 	// Bumped on every fresh open (the list is inert behind the dialog once
@@ -61,11 +69,23 @@ export default function HomeFeaturedWork({ works }) {
 		// of the way per frame (lerp) instead of snapping straight there.
 		const target = { x: 0, y: 0 };
 		const current = { x: 0, y: 0 };
+		// Cached rather than read via getBoundingClientRect() inside tick()
+		// (a layout reflow every frame) — the preview's CSS size only changes
+		// on resize, not per frame.
+		const previewSize = { width: 1, height: 1 };
 		let started = false;
 		let raf = 0;
 
 		// Non-follow layouts have no transform to wait on.
 		setReady(!mq.matches);
+
+		const syncPreviewSize = () => {
+			const rect = previewRef.current?.getBoundingClientRect();
+			if (rect?.width) previewSize.width = rect.width;
+			if (rect?.height) previewSize.height = rect.height;
+		};
+		syncPreviewSize();
+		window.addEventListener('resize', syncPreviewSize);
 
 		const onMove = (e) => {
 			if (!mq.matches) return;
@@ -92,6 +112,15 @@ export default function HomeFeaturedWork({ works }) {
 			if (previewRef.current) {
 				previewRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
 			}
+			// StretchEffect's own uOffset (wolf-supertheme reference): how far
+			// the preview still has to travel to catch the cursor, normalized
+			// by its own size so SHADER_STRENGTH reads the same regardless of
+			// viewport/preview dimensions. Y flipped: screen space is
+			// down-positive, UV space is up-positive.
+			shaderRef.current?.setOffset(
+				((target.x - current.x) / previewSize.width) * SHADER_STRENGTH,
+				(-(target.y - current.y) / previewSize.height) * SHADER_STRENGTH
+			);
 			raf = requestAnimationFrame(tick);
 		};
 
@@ -100,6 +129,7 @@ export default function HomeFeaturedWork({ works }) {
 
 		return () => {
 			layout.removeEventListener('mousemove', onMove);
+			window.removeEventListener('resize', syncPreviewSize);
 			cancelAnimationFrame(raf);
 		};
 	}, [works?.length]);
@@ -181,7 +211,7 @@ export default function HomeFeaturedWork({ works }) {
 						className={cx('preview', { active: Boolean(active) && ready })}
 						aria-hidden="true"
 					>
-						{active && <WorkItemMedia work={active} />}
+						{active && <ThumbnailShader ref={shaderRef} work={active} />}
 					</div>
 				</div>
 
@@ -218,6 +248,7 @@ HomeFeaturedWork.fragments = {
 		${WorkItemMedia.fragments.entry}
 		fragment HomeFeaturedWorkFragment on Work {
 			title
+			excerpt
 			slug
 			date
 			workFeatured

@@ -79,7 +79,7 @@ function Tile({ work, index, total, onOpen, onVisible }) {
 				</span>
 				<span className={cx('hover')}>
 					<svg className={cx('play')} viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="1.5" />
+						<circle className={cx('ring')} cx="12" cy="12" r="11" pathLength="1" />
 						<path d="M10 8v8l6.5-4z" fill="currentColor" />
 					</svg>
 					<span className={cx('title')}>{work.title}</span>
