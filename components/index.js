@@ -32,6 +32,7 @@ export { ServicesCTA } from './ServicesCTA';
 export { ServicesStage } from './ServicesStage';
 export { ServicesTeam } from './ServicesTeam';
 export { SkipNavigationLink } from './SkipNavigationLink';
+export { ThumbnailShader } from './ThumbnailShader';
 export { VideoGrid } from './VideoGrid';
 export { VideoModal } from './VideoModal';
 export { WorkFilmstrip } from './WorkFilmstrip';
