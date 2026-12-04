@@ -246,6 +246,7 @@ HomeFeaturedWork.fragments = {
 		${WorkItemMedia.fragments.entry}
 		fragment HomeFeaturedWorkFragment on Work {
 			title
+			excerpt
 			slug
 			date
 			workFeatured

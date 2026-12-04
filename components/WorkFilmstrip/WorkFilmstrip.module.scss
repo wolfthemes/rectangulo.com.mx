@@ -156,6 +156,38 @@
 	height: 2.5rem;
 	margin-bottom: 0.5rem;
 	color: #fff;
+	overflow: visible;
+}
+
+// Same pencil-stroke idea as DrawButton (hero "View Showreel"): the ring
+// traces itself around the play icon on hover, starting at 12 o'clock, and
+// un-draws on mouse-out. pathLength="1" keeps the dash math size-independent.
+.ring {
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.5px;
+	stroke-linecap: round;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	transform: rotate(-90deg);
+	transform-origin: center;
+	transition: stroke-dashoffset 500ms ease-in-out;
+
+	.open:hover &,
+	.open:focus-visible & {
+		stroke-dashoffset: 0;
+		animation: pencil 500ms ease-in forwards;
+	}
+}
+
+@keyframes pencil {
+	0% {
+		stroke-width: 3px;
+	}
+
+	100% {
+		stroke-width: 1.5px;
+	}
 }
 
 .title {
@@ -192,6 +224,14 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.switched .tile {
+		animation: none;
+	}
+
+	.ring,
+	.open:hover .ring,
+	.open:focus-visible .ring {
+		stroke-dashoffset: 0;
+		transition: none;
 		animation: none;
 	}
 }
