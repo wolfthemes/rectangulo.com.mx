@@ -1,10 +1,16 @@
 @import 'styles/breakpoints';
 @import 'styles/tokens';
 
+// "Red" skin — same red as HomeExplore.module.scss's .component. Overrides
+// --wpe--section--accent-color (default: the brand accent, same red) to
+// white here, so in-section links/hover states ($c-section-accent below)
+// stay readable against a same-hue background instead of just a dimmer
+// shade of the same red.
 .component {
-	// Same red as HomeExplore.module.scss's .component — darkest of the 3
-	// approved shades, so the hover accent (brighter) still stands out.
 	background-color: var(--wpe--color--accent--dark);
+
+	--wpe--section--accent-color: var(--wpe--color--white);
+
 	padding: clamp(3rem, 10vw, 7rem) 0;
 }
 
@@ -54,7 +60,7 @@
 	text-decoration: none;
 
 	&:hover .title {
-		color: $c-accent;
+		color: $c-section-accent;
 		opacity: 1;
 	}
 }
@@ -123,7 +129,7 @@
 .view-all {
 	display: inline-block;
 	margin-top: 2rem;
-	color: $c-accent;
+	color: $c-section-accent;
 	text-decoration: none;
 	font-size: fs(base);
 }

@@ -27,6 +27,13 @@ $c-surface: var(--wpe--color--offwhite);
 // Borders and dividers.
 $c-border: var(--wpe--color--neutral);
 
+// In-section link/hover accent (see --wpe--section--accent-color's own
+// comment in _css-variables.scss) — use this instead of $c-accent for a
+// link/hover color that lives inside a section's own content, so a red-skin
+// section (.skin-red) can override just this one variable rather than every
+// component re-deriving its accent color from the section's background.
+$c-section-accent: var(--wpe--section--accent-color);
+
 @function fs($slug) {
 	@return var(--wpe--font-size--#{$slug});
 }

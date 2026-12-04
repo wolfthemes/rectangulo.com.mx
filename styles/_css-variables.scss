@@ -57,6 +57,12 @@
 	// shade too, so the footer needs to read as visibly darker, not blend in.
 	--wpe--footer--background-color: #000;
 	--wpe--heading--color: var(--wpe--color--white);
+
+	// In-section link/hover accent — the default ("dark") skin's links reuse
+	// the brand accent red. A section on a same-hue background (see
+	// .skin-red in _utilities.scss) overrides this one variable locally
+	// instead of every link/hover color declaration knowing its own skin.
+	--wpe--section--accent-color: var(--wpe--color--accent);
 	--wpe--border--light: 1px solid var(--wpe--color--neutral);
 	--wpe--border--extra-light: 1px solid rgba(255, 255, 255, 0.08);
 
