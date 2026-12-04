@@ -2,7 +2,10 @@
 @import 'styles/tokens';
 
 .component {
-	background-color: $c-ink;
+	// Darkest of the 3 approved red shades, not $c-accent itself — the
+	// hover below uses the brighter accent, so it needs to stay visibly
+	// different from its own background.
+	background-color: var(--wpe--color--accent--dark);
 	color: $c-base;
 	padding: clamp(3rem, 10vw, 7rem) 0;
 }

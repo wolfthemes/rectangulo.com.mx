@@ -2,6 +2,9 @@
 @import 'styles/tokens';
 
 .component {
+	// Same red as HomeExplore.module.scss's .component — darkest of the 3
+	// approved shades, so the hover accent (brighter) still stands out.
+	background-color: var(--wpe--color--accent--dark);
 	padding: clamp(3rem, 10vw, 7rem) 0;
 }
 
