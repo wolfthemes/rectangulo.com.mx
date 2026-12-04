@@ -92,8 +92,18 @@
 // `overflow: hidden` on the host clips the oversized, animated pseudo-element back to the section's
 // own bounds. `:where()` keeps the `position: relative` default at zero
 // specificity, so a host that is already fixed/sticky/absolute keeps its own.
+// position: relative alone isn't enough: .grain::after's z-index: 999999 is
+// scoped to the nearest ancestor STACKING CONTEXT, not the nearest
+// positioned ancestor — without its own z-index, .grain doesn't establish
+// one, so the pseudo-element's z-index escapes all the way to the root
+// stacking context and can paint over anything there with a lower z-index,
+// including HomeHero's fixed nav (z-index: 20). z-index: 0 (any value,
+// paired with position) contains it inside .grain's own stacking context
+// instead. :where() keeps this at zero specificity so a component can still
+// override z-index for its own stacking needs.
 :where(.grain) {
 	position: relative;
+	z-index: 0;
 }
 
 .grain {
