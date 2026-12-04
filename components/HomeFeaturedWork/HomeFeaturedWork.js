@@ -20,9 +20,11 @@ const FOLLOW_QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)
 // frame — lower trails more, 1 would be an instant snap (no lerp at all).
 const LERP = 0.15;
 
-// How hard ThumbnailShader's StretchEffect reacts to the preview's own lag
-// behind the cursor (below) — higher stretches more dramatically.
-const STRETCH_STRENGTH = 0.6;
+// How hard ThumbnailShader's RGBShiftEffect reacts to the preview's own lag
+// behind the cursor (below) — this directly offsets a UV coordinate, so it
+// wants a much smaller value than a geometric stretch would (0.6 shifts the
+// red channel a full 60% of the texture away); tune to taste.
+const SHADER_STRENGTH = 0.08;
 
 // Brief section 05/06: a curated, numbered selection (not the full archive —
 // that's /projects) with a hover preview; a click opens the ProjectViewer
@@ -112,12 +114,12 @@ export default function HomeFeaturedWork({ works }) {
 			}
 			// StretchEffect's own uOffset (wolf-supertheme reference): how far
 			// the preview still has to travel to catch the cursor, normalized
-			// by its own size so STRETCH_STRENGTH reads the same regardless of
+			// by its own size so SHADER_STRENGTH reads the same regardless of
 			// viewport/preview dimensions. Y flipped: screen space is
 			// down-positive, UV space is up-positive.
 			shaderRef.current?.setOffset(
-				((target.x - current.x) / previewSize.width) * STRETCH_STRENGTH,
-				(-(target.y - current.y) / previewSize.height) * STRETCH_STRENGTH
+				((target.x - current.x) / previewSize.width) * SHADER_STRENGTH,
+				(-(target.y - current.y) / previewSize.height) * SHADER_STRENGTH
 			);
 			raf = requestAnimationFrame(tick);
 		};
