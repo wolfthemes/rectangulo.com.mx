@@ -58,9 +58,13 @@
 	font-family: var(--wpe--font-family--display);
 	font-size: clamp(3rem, 12vw, 9rem);
 	line-height: 0.9;
-	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	transition: color 0.2s ease;
+
+	// No letter-spacing: it disables StretchPro's calt/liga substitution,
+	// same reasoning as Footer.module.scss's .bandWordmark — the EN labels'
+	// doubled letters ("Seervices"/"Proojects") need it to merge into the
+	// brand's ambigram shapes instead of just reading as two plain letters.
 }
 
 .description {
