@@ -165,16 +165,19 @@ export default function VideoModal({
 			    same reasoning as .close/.videoBox below — this component never
 			    unmounts on its own, and restarting a CSS animation by relying on
 			    the dialog's native display toggling proved unreliable across
-			    repeated open/close cycles. */}
-			<div key={openKey} ref={curtainRef} className={cx('curtain')}>
+			    repeated open/close cycles.
+
+			    WORK brief p.8: "dark/black background with subtle grain" — the
+			    grain covers the whole panel (info + video), not just the video
+			    column, so `grain` lives here rather than on .media. .layout and
+			    .close both sit above it (see their own z-index). */}
+			<div key={openKey} ref={curtainRef} className={`${cx('curtain')} grain`}>
 				<button type="button" className={cx('close')} onClick={requestClose}>
 					{t({ es: 'Cerrar', en: 'Close' })}
 				</button>
 				<div className={cx('layout')}>
 					{children && <div className={cx('info')}>{children}</div>}
-					{/* WORK brief p.8: "dark/black background with subtle grain" for the
-					    video area. */}
-					<div className={`${cx('media')} grain`}>
+					<div className={cx('media')}>
 						{/* The exact video-sized box (not .media's padded one) — what
 						    the morph target and reveal fade are measured/applied
 						    against, so the clone and the real video land on the same
