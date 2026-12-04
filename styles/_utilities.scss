@@ -117,7 +117,14 @@
 	left: -100%;
 	width: 300%;
 	height: 300%;
-	z-index: 999999;
+
+	// Only has to win inside .grain's OWN stacking context now (see
+	// :where(.grain) above) — not the whole page, so a small value is
+	// enough. A host that needs its real content (e.g. VideoModal's
+	// .videoBox) to sit above this texture instead just needs its own
+	// higher z-index, which an astronomical value here would have made
+	// impractical.
+	z-index: 1;
 	pointer-events: none;
 	opacity: 0.06;
 	background-image: url('/images/static-noise.png');

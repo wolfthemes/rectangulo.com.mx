@@ -222,6 +222,12 @@
 // reveal fade are both measured/applied against, so the clone's last frame
 // and the real video's first frame land on precisely the same rect.
 .videoBox {
+	// .media carries the `grain` utility class for its dark backdrop (WORK
+	// brief p.8) — that texture must stay behind the actual video, not over
+	// it, so this needs its own stacking position above .media's grain layer
+	// (see .grain::after's own comment in _utilities.scss).
+	position: relative;
+	z-index: 2;
 	width: 100%;
 	aspect-ratio: 16 / 9;
 
