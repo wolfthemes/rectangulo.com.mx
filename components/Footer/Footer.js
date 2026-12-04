@@ -7,28 +7,42 @@ import styles from './Footer.module.scss';
 
 let cx = classNames.bind(styles);
 
-
 export default function Footer({ title, menuItems }) {
 	const year = new Date().getFullYear();
 	const t = useT();
 
 	return (
 		<footer id="contact" className={`${cx('component')} grain`}>
-			{/* Brief (FOOTER - Contact Integration): "Let's Work Together" as
-			    the footer's focal point — was ContactHero's standalone-page
-			    red band, now the lead element here on every page instead. */}
-			<div className={cx('band')}>
-				<Container>
+			<Container>
+				{/* Client revision (Footer CTA): "Let's Work Together" lives
+				    inside the footer's own content flow now, above the nav —
+				    no separate full-bleed/colored band, just the lead element
+				    here on every page. */}
+				<div className={cx('band')}>
 					<Heading level="h2" className={cx('bandHeading')}>
 						<a href={`mailto:${CONTACT_EMAIL}`}>
-							{t({ es: <>Trabajemos<br />juntos</>, en: <>Let&rsquo;s work<br />together</> })}
+							{t({
+								es: (
+									<>
+										Trabajemos
+										<br />
+										juntos
+									</>
+								),
+								en: (
+									<>
+										Let&rsquo;s work
+										<br />
+										together
+									</>
+								),
+							})}
 						</a>
 					</Heading>
 					{/* Wordmark, doubled letters per the StretchPro brand trick. */}
 					<p className={cx('bandWordmark')}>Reectanguloo</p>
-				</Container>
-			</div>
-			<Container>
+				</div>
+
 				<div className={cx('top')}>
 					<NavigationMenu className={cx('nav')} menuItems={menuItems} />
 
@@ -46,7 +60,14 @@ export default function Footer({ title, menuItems }) {
 					<div className={cx('column')}>
 						<h2 className={cx('heading')}>{t({ es: 'Síguenos', en: 'Follow us' })}</h2>
 						{SOCIAL_LINKS.map(({ short, label, href }) => (
-							<a key={short} className={cx('link')} href={href} target="_blank" rel="noreferrer" aria-label={label}>
+							<a
+								key={short}
+								className={cx('link')}
+								href={href}
+								target="_blank"
+								rel="noreferrer"
+								aria-label={label}
+							>
 								{short}
 								<svg
 									className={cx('external-icon')}
@@ -71,7 +92,12 @@ export default function Footer({ title, menuItems }) {
 						<Link href="/privacy">{t({ es: 'Privacidad', en: 'Privacy' })}</Link>
 						<Link href="/cookies">Cookies</Link>
 					</nav>
-					<p className={cx('credit')}>{t({ es: 'Hecho por', en: 'Made by' })} <a href="https://constantin.saguin.com" target="_blank">constantin.saguin</a></p>
+					<p className={cx('credit')}>
+						{t({ es: 'Hecho por', en: 'Made by' })}{' '}
+						<a href="https://constantin.saguin.com" target="_blank">
+							constantin.saguin
+						</a>
+					</p>
 				</div>
 			</Container>
 		</footer>
