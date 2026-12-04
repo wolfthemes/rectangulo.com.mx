@@ -50,7 +50,9 @@ export default function HomePage() {
 	const { title: siteTitle, description: siteDescription } = data?.generalSettings ?? {};
 	const primaryMenu = data?.headerMenuItems?.nodes ?? [];
 	const footerMenu = data?.footerMenuItems?.nodes ?? [];
-	const works = worksLoading ? null : pickFeaturedWorks(worksData?.works?.edges?.map((edge) => edge.node) ?? []);
+	const works = worksLoading
+		? null
+		: pickFeaturedWorks(worksData?.works?.edges?.map((edge) => edge.node) ?? []);
 
 	// HomeHero's pin/shrink math and load-in intro both assume a fresh load
 	// starts at the top — a reload or back/forward navigation landing with
@@ -70,15 +72,20 @@ export default function HomePage() {
 			<Header title={siteTitle} description={siteDescription} menuItems={primaryMenu} hidden />
 			<Main>
 				<HomeHero
-				menuItems={primaryMenu}
-				demoreelUrl={HERO_DEMOREEL_URL}
-				statement={t(STATEMENT)}
-				onViewShowreel={() => setShowreelOpen(true)}
-			/>
-				<HomeExplore />
+					menuItems={primaryMenu}
+					demoreelUrl={HERO_DEMOREEL_URL}
+					statement={t(STATEMENT)}
+					onViewShowreel={() => setShowreelOpen(true)}
+				/>
 				<HomeFeaturedWork works={works} />
+				<HomeExplore />
 			</Main>
-			<VideoModal open={showreelOpen} onClose={() => setShowreelOpen(false)} src={SHOWREEL_URL} title="Showreel" />
+			<VideoModal
+				open={showreelOpen}
+				onClose={() => setShowreelOpen(false)}
+				src={SHOWREEL_URL}
+				title="Showreel"
+			/>
 			<Footer title={siteTitle} menuItems={footerMenu} />
 		</>
 	);
