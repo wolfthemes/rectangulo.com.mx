@@ -54,7 +54,9 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		background-color: $c-base;
+		background-image: var(--curtain-image);
+		background-size: cover;
+		background-position: center;
 		transform: scaleX(0);
 		transform-origin: left;
 		transition: transform 0.6s ease;

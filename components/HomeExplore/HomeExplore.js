@@ -17,6 +17,9 @@ const PATHS = [
 	{
 		label: { es: 'Seervicios', en: 'Seervices' },
 		href: '/about',
+		// Curtain image for this row's hover reveal — see .link's own comment
+		// in HomeExplore.module.scss.
+		image: '/images/services/03-2-produccion.webp',
 		description: {
 			es: 'Capacidades disponibles para nuestros clientes.',
 			en: 'Capabilities available to clients.',
@@ -25,6 +28,7 @@ const PATHS = [
 	{
 		label: { es: 'Prooyectos', en: 'Proojects' },
 		href: '/projects',
+		image: '/images/stage-1/_1389483.jpg',
 		description: {
 			es: 'Proyectos realizados para clientes y colaboraciones.',
 			en: 'Completed client and collaboration work.',
@@ -38,12 +42,16 @@ export default function HomeExplore() {
 	return (
 		<section className={`${cx('component')} grain`}>
 			<ul className={cx('list')}>
-				{PATHS.map(({ label: labelCopy, href, description: descriptionCopy }) => {
+				{PATHS.map(({ label: labelCopy, href, image, description: descriptionCopy }) => {
 					const label = t(labelCopy);
 					const description = t(descriptionCopy);
 					return (
 						<li key={href} className={cx('item')}>
-							<Link href={href} className={cx('link')}>
+							<Link
+								href={href}
+								className={cx('link')}
+								style={{ '--curtain-image': `url(${image})` }}
+							>
 								<span className={cx('label')}>{label}</span>
 								<span className={cx('description')}>{description}</span>
 							</Link>

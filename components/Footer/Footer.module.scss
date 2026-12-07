@@ -1,11 +1,17 @@
 @import 'styles/breakpoints';
 @import 'styles/tokens';
 
+// More breathing room than the shared --wpe--section--padding-y (3rem) on
+// top — the footer closes out every page, so it reads better with extra
+// weight above instead of the same tight padding as a mid-page section.
+// Bottom stays tighter: .bottom (copyright/legal row) already has its own
+// padding-top above, so the same big value here would double up as dead
+// space below it.
 .component {
 	color: var(--wpe--footer--color);
 	background: var(--wpe--footer--background-color);
-	padding-top: var(--wpe--section--padding-y);
-	padding-bottom: var(--wpe--section--padding-y);
+	padding-top: clamp(3rem, 10vw, 7rem);
+	padding-bottom: 2rem;
 }
 
 // Part of the footer's own content flow now (inside .top's first/nav
@@ -97,6 +103,7 @@
 .link {
 	color: inherit;
 	text-decoration: none;
+	transition: color 0.2s ease;
 
 	&:hover,
 	&:focus {
@@ -133,6 +140,7 @@
 	a {
 		color: inherit;
 		text-decoration: none;
+		transition: color 0.2s ease;
 
 		&:hover,
 		&:focus {

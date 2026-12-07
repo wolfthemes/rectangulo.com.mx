@@ -5,9 +5,9 @@
 // carousel tile's left edge instead of sitting flush with the page edge.
 .viewAll {
 	display: inline-block;
-	padding: 0 1rem;
+	padding: 0 1rem 3rem;
 
 	@media (min-width: $breakpoint-medium) {
-		padding: 0 2rem;
+		padding: 0 2rem 3rem;
 	}
 }
