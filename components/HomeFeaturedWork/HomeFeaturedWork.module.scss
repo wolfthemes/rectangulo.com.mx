@@ -73,6 +73,7 @@
 .title {
 	flex: 1 1 auto;
 	font-size: clamp(1.75rem, 4.5vw, 3rem);
+	font-weight: 700;
 	opacity: 0.85; // resting: slightly dimmed white; hover below goes full accent
 	transition:
 		color 0.2s ease,

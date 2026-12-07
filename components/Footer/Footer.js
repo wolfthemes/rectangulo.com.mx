@@ -7,7 +7,7 @@ import styles from './Footer.module.scss';
 
 let cx = classNames.bind(styles);
 
-export default function Footer({ title, menuItems }) {
+export default function Footer({ menuItems }) {
 	const year = new Date().getFullYear();
 	const t = useT();
 
@@ -90,7 +90,7 @@ export default function Footer({ title, menuItems }) {
 				</div>
 
 				<div className={cx('bottom')}>
-					<p className={cx('copyright')}>{`${title} © ${year}`}</p>
+					<p className={cx('copyright')}>{`rectangulo.com.mx © ${year}`}</p>
 					<nav className={cx('legal')} aria-label={t({ es: 'Legal', en: 'Legal' })}>
 						<Link href="/privacy">{t({ es: 'Privacidad', en: 'Privacy' })}</Link>
 						<Link href="/cookies">Cookies</Link>

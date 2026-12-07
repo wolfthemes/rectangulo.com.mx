@@ -140,7 +140,7 @@ export default function HomeFeaturedWork({ works }) {
 	const viewed = viewing != null ? works[viewing] : null;
 
 	return (
-		<section className={cx('component')}>
+		<section className={`${cx('component')} grain`}>
 			<Container>
 				<h2 className={cx('heading')}>
 					{t({

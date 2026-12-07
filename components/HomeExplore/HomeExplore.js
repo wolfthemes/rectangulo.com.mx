@@ -8,13 +8,14 @@ let cx = classNames.bind(styles);
 // Brief section 04: oversized links as the primary content-area nav.
 // Client revision 03: no more animated backgrounds/marquee-text loop here —
 // just the brand display typeface and a simple color hover.
-// Doubled letters ("Seervices"/"Proojects"), same StretchPro brand trick as
-// Footer's "Reectanguloo" wordmark — the font's calt/liga substitution
-// merges them into the brand's ambigram shapes (see .label's own comment in
+// Doubled letters in both languages ("Seervices"/"Seervicios",
+// "Proojects"/"Prooyectos"), same StretchPro brand trick as Footer's
+// "Reectanguloo" wordmark — the font's calt/liga substitution merges them
+// into the brand's ambigram shapes (see .label's own comment in
 // HomeExplore.module.scss for why no letter-spacing here).
 const PATHS = [
 	{
-		label: { es: 'Servicios', en: 'Seervices' },
+		label: { es: 'Seervicios', en: 'Seervices' },
 		href: '/about',
 		description: {
 			es: 'Capacidades disponibles para nuestros clientes.',
@@ -22,7 +23,7 @@ const PATHS = [
 		},
 	},
 	{
-		label: { es: 'Proyectos', en: 'Proojects' },
+		label: { es: 'Prooyectos', en: 'Proojects' },
 		href: '/projects',
 		description: {
 			es: 'Proyectos realizados para clientes y colaboraciones.',
