@@ -1,15 +1,7 @@
 @import 'styles/breakpoints';
 @import 'styles/tokens';
 
-// "Red" skin — see HomeFeaturedWork.module.scss's .component for the same
-// pattern. Overrides --wpe--section--accent-color to white so the hover
-// below ($c-section-accent) stays visibly different from a same-hue
-// background, instead of just a dimmer shade of the same red.
 .component {
-	background-color: var(--wpe--color--accent--dark);
-
-	--wpe--section--accent-color: var(--wpe--color--white);
-
 	color: $c-base;
 	padding: clamp(3rem, 10vw, 7rem) 0;
 }

@@ -148,15 +148,25 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 
 		if (reduce) {
 			gsap.set(curtain, { autoAlpha: 0 });
-			gsap.set(chars, { opacity: 1, y: 0 });
 			if (reel) gsap.set(reel, { opacity: 1 });
 			gsap.set([social, nav].filter(Boolean), { autoAlpha: 1 });
 			introDone.current = true;
+			// Chars start hidden and only reveal once the real display font is
+			// ready — same font-swap glitch as the animated path below, just
+			// without a transition since reduced motion skips the reveal tween.
+			gsap.set(chars, { opacity: 0, y: 0 });
+			let cancelledReduced = false;
+			document.fonts?.ready?.then(() => {
+				if (cancelledReduced) return;
+				gsap.set(chars, { opacity: 1 });
+			}) ?? gsap.set(chars, { opacity: 1 });
 			// Deferred: setState synchronously inside a layout effect body
 			// triggers React's cascading-render lint; a reduced-motion visitor
 			// loses nothing by getting the hamburger one tick later.
 			queueMicrotask(() => setIntroFinished(true));
-			return undefined;
+			return () => {
+				cancelledReduced = true;
+			};
 		}
 
 		// Closed/hidden starting state, written directly (not via CSS) so
@@ -292,6 +302,13 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 					ref.current.style.top = `${belowTop + (alignedTop - belowTop) * progress}px`;
 				});
 			}
+
+			// LanguageSwitcher's active-language color (see its own module
+			// scss): red while still over the hero's dark video, same as the
+			// rest of the pin; black once progress hits 1 and the pin releases
+			// onto the page's red background below. `progress` already carries
+			// this exact boundary, so no separate threshold is needed.
+			navRef.current?.classList.toggle('onDark', progress < 1);
 
 			// Brand statement + View Showreel — lands before the pin releases.
 			const showStatement = band(progress, 0.35, 0.85);

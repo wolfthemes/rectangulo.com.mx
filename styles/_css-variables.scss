@@ -26,7 +26,7 @@
 	// Brand red — 3 approved shades (brightest to darkest).
 	--wpe--color--accent: #ec233c;
 	--wpe--color--accent--mid: #d60429;
-	--wpe--color--accent--dark: #9a0a00;
+	--wpe--color--accent--dark: #d6002e;
 
 	// Display font (headlines, uppercase) — see _base.scss @font-face.
 	--wpe--font-family--display: 'StretchPro', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -44,13 +44,13 @@
 	--wpe--code--color: var(--wpe--color--white);
 	--wpe--code--background-color: var(--wpe--color--neutral);
 	--wpe--header--color: var(--wpe--color--white);
-	--wpe--header--background-color: var(--wpe--color--black);
+	--wpe--header--background-color: var(--wpe--color--accent--dark);
 	--wpe--navigation-menu--color: var(--wpe--color--white);
-	--wpe--navigation-menu--color--hover: var(--wpe--color--accent);
+	--wpe--navigation-menu--color--hover: var(--wpe--color--black);
 	--wpe--navigation-menu--background-color: transparent;
 	--wpe--dropdown--background-color: var(--wpe--color--offwhite);
 	--wpe--main--color: var(--wpe--color--white);
-	--wpe--main--background-color: var(--wpe--color--black);
+	--wpe--main--background-color: var(--wpe--color--accent--dark);
 	--wpe--footer--color: var(--wpe--color--white);
 
 	// True black, not --wpe--color--black (#171717) — Header/Main use that
@@ -58,11 +58,10 @@
 	--wpe--footer--background-color: #000;
 	--wpe--heading--color: var(--wpe--color--white);
 
-	// In-section link/hover accent — the default ("dark") skin's links reuse
-	// the brand accent red. A section on a same-hue background (see
-	// .skin-red in _utilities.scss) overrides this one variable locally
-	// instead of every link/hover color declaration knowing its own skin.
-	--wpe--section--accent-color: var(--wpe--color--accent);
+	// In-section link/hover accent. White by default since the page
+	// background is now the same red as the brand accent — red-on-red
+	// hover states would be invisible.
+	--wpe--section--accent-color: var(--wpe--color--white);
 	--wpe--border--light: 1px solid var(--wpe--color--neutral);
 	--wpe--border--extra-light: 1px solid rgba(255, 255, 255, 0.08);
 

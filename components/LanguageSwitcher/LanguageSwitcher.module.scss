@@ -22,9 +22,18 @@
 	}
 
 	&.active {
-		color: var(--wpe--color--accent);
+		color: var(--wpe--color--black);
 		opacity: 1;
 	}
+}
+
+// HomeHero's corner nav passes this while scroll position is still inside
+// the pinned hero (dark video backdrop) — the default black active color
+// (correct everywhere else, where the page background is red) would be
+// unreadable there, so it flips back to the brand red until the visitor
+// scrolls past the hero onto the red page background below.
+:global(.onDark) .active {
+	color: var(--wpe--color--accent);
 }
 
 .divider {

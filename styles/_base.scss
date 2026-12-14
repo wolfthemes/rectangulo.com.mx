@@ -65,13 +65,23 @@
 }
 
 html {
-	// Reserves the vertical scrollbar's width permanently instead of letting
+	// Forces the vertical scrollbar track to always render instead of letting
 	// it appear/disappear (e.g. MobileNav's scroll lock toggling overflow) —
 	// without this, that toggle changes the viewport width mid-session, which
 	// re-triggers HomeHero's fit-to-width wordmark sizing against a
 	// temporarily wider viewport and leaves it oversized once the real
 	// scrollbar returns, overflowing horizontally.
-	scrollbar-gutter: stable;
+	//
+	// `scrollbar-gutter: stable` reserves the same width but leaves it an
+	// unpainted gap until a real scrollbar exists — every full-bleed fixed/
+	// absolute overlay sized with `inset: 0`/`width: 100%` (the page-load
+	// curtain, PageTransition's route-change bars) stops short of that gap,
+	// so the body's own red background shows through as a thin stray bar on
+	// the right edge for as long as nothing has grown tall enough to need a
+	// real scrollbar yet. `overflow-y: scroll` reserves the identical width
+	// but always paints an actual scrollbar track there instead of leaving
+	// it as bare canvas.
+	overflow-y: scroll;
 }
 
 body {
