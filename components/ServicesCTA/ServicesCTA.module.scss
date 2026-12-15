@@ -8,7 +8,7 @@
 .heading {
 	font-size: clamp(2.5rem, 8vw, 5rem);
 	text-transform: uppercase;
-	color: $c-accent;
+	color: $c-base;
 	margin: 0 0 1rem;
 }
 
@@ -23,8 +23,4 @@
 	color: $c-base;
 	font-size: fs(base);
 	text-transform: uppercase;
-
-	&:hover {
-		color: $c-accent;
-	}
 }

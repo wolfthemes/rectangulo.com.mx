@@ -40,7 +40,9 @@
 
 	// Color Assignments.
 	--wpe--color--title: var(--wpe--color--white);
-	--wpe--link--color: var(--wpe--color--accent);
+	// Black, not the brand red — the page background is that same red
+	// everywhere now, which would make an in-prose link invisible.
+	--wpe--link--color: var(--wpe--color--black);
 	--wpe--code--color: var(--wpe--color--white);
 	--wpe--code--background-color: var(--wpe--color--neutral);
 	--wpe--header--color: var(--wpe--color--white);
