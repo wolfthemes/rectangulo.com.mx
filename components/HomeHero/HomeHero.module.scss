@@ -94,6 +94,14 @@
 	width: 100%;
 	margin: 0;
 
+	// Hidden until HomeHero.js's load-in intro reveals it (gsap autoAlpha,
+	// which overrides this via inline style) — same reasoning as
+	// PageTransition's own bars: pre-hydration SSR markup has no JS yet to
+	// hide it, and without this every first load flashed the full wordmark
+	// at this resting top-of-screen spot, in the fallback font, for the
+	// whole pre-hydration window.
+	visibility: hidden;
+
 	// The fixed, exactly-viewport-width box this sits in can't itself
 	// overflow — but the nowrap text inside it is sized by the fit-to-width
 	// script in HomeHero.js, and if that ever computes a hair too large

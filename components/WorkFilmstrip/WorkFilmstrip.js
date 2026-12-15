@@ -225,7 +225,7 @@ export default function WorkFilmstrip({ works }) {
 						</ul>
 					) : (
 						<p className={cx('empty')}>
-								{t({ es: '[POR PROPORCIONAR: proyectos para esta categoría]', en: '[TO BE PROVIDED: projects for this category]' })}
+								{t({ es: 'Aún no hay proyectos.', en: 'No work/project yet.' })}
 							</p>
 					)}
 				</div>

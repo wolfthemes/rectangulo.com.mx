@@ -133,6 +133,13 @@
 	margin: 0;
 }
 
+.credit a {
+	// Overrides the global link color (--wpe--link--color, black so it reads
+	// against the page's red background elsewhere) — the footer itself is
+	// black, so this link needs the brand red instead to stay visible here.
+	color: $c-accent;
+}
+
 .legal {
 	display: flex;
 	gap: 1rem;

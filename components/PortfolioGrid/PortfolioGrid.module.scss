@@ -2,12 +2,20 @@
 @import 'styles/tokens';
 
 .component {
-	// Reserves roughly one row's height while `works` is still loading (the
-	// grid itself isn't rendered yet then) so the footer doesn't jump up and
-	// back down once real posts arrive.
-	min-height: 32rem;
+	// Reserves most of the viewport while `works` is still loading (the grid
+	// itself isn't rendered yet then), and while the empty message is showing
+	// instead of a grid, so the footer doesn't jump up and back down once
+	// real posts arrive.
+	min-height: 80vh;
 	padding-top: clamp(4rem, 8vw, 7rem);
 	padding-bottom: var(--wpe--section--padding-y);
+
+	// Centers the empty message in the reserved height above instead of it
+	// sitting flush under the padding-top, same free-floating feel as the
+	// grid it stands in for.
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 .grid {
@@ -66,10 +74,10 @@ button.link {
 	transform: scale(1.06);
 }
 
-.fallback {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
+.empty {
+	margin: 0;
+	text-align: center;
+	opacity: 0.6;
 }
 
 .caption {

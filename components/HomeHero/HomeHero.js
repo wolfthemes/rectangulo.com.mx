@@ -24,6 +24,13 @@ const SECTION_VH = 1.5;
 // with no `readyState` at all) — the intro must never hang indefinitely.
 const VIDEO_WAIT_MS = 2500;
 
+// `document.fonts.ready` can resolve a tick before the browser has actually
+// repainted with the swapped-in font — rAF alone wasn't always enough of a
+// buffer and let the wordmark flash at the top in the fallback font for a
+// frame before settling. This small extra hold gives that repaint time to
+// land before the wordmark is ever revealed.
+const FONT_SETTLE_MS = 150;
+
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 // Remaps progress from [from, to] to [0, 1], clamped — the small helper
 // every state transition below is built from.
@@ -148,6 +155,10 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 
 		if (reduce) {
 			gsap.set(curtain, { autoAlpha: 0 });
+			// .wordmark defaults to visibility: hidden in CSS (pre-hydration
+			// flash guard) — every other path sets this via gsap.set's
+			// autoAlpha, so this one needs it too or the logo never reveals.
+			gsap.set(wordmark, { autoAlpha: 1 });
 			if (reel) gsap.set(reel, { opacity: 1 });
 			gsap.set([social, nav].filter(Boolean), { autoAlpha: 1 });
 			introDone.current = true;
@@ -196,6 +207,8 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 			await document.fonts?.ready;
 			if (cancelled) return;
 			await new Promise(requestAnimationFrame);
+			if (cancelled) return;
+			await new Promise((resolve) => setTimeout(resolve, FONT_SETTLE_MS));
 			if (cancelled) return;
 
 			const rect = wordmark.getBoundingClientRect();
