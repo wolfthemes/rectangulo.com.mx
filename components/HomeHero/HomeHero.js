@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import classNames from 'classnames/bind';
 import gsap from 'gsap';
 import Link from 'next/link';
-import { onScrollFrame, getLenis } from '../../lib/scroll';
+import { onScrollFrame, getLenis, scrollTo } from '../../lib/scroll';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { MobileNav } from '../MobileNav';
 import { DrawButton } from '../DrawButton';
@@ -391,14 +391,18 @@ export default function HomeHero({ demoreelUrl, statement, onViewShowreel, menuI
 					</DrawButton>
 				</div>
 
-				<div
+				<button
 					ref={scrollCueRef}
+					type="button"
 					className={cx('scrollCue')}
-					aria-hidden="true"
 					style={{ visibility: 'hidden' }}
+					onClick={() => {
+						const section = sectionRef.current;
+						if (section) scrollTo(section.offsetTop + section.offsetHeight);
+					}}
 				>
 					{t({ es: 'Scroll', en: 'Scroll' })}
-				</div>
+				</button>
 			</div>
 
 			{/* Outside .pinned (and its overflow: hidden) on purpose: a

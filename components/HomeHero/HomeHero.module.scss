@@ -3,6 +3,15 @@
 
 .component {
 	position: relative;
+
+	// This section is 150vh (SECTION_VH) — taller than .pinned's own 100vh —
+	// to reserve scroll distance for the pin-release/shrink animation. Only
+	// .pinned carries a background, so that extra 50vh had none of its own
+	// and fell through to the page's background instead: invisible back when
+	// that was near-black like .pinned, a stray red gap now that the page is
+	// red. Matching .pinned's own dark backdrop here keeps that sliver
+	// reading as part of the hero instead of a gap before the next section.
+	background-color: $c-ink;
 }
 
 .pinned {
@@ -244,6 +253,16 @@
 }
 
 .scrollCue {
+	// Reset for the <button> this now is (was a plain <div>) — same visual
+	// result, just an interactive element with none of a <button>'s native
+	// chrome.
+	appearance: none;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+
 	position: absolute;
 	z-index: 2;
 	bottom: 1.5rem;
@@ -254,4 +273,9 @@
 	opacity: 0.85;
 	text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 	transition: opacity 0.3s ease;
+
+	&:hover,
+	&:focus-visible {
+		opacity: 1;
+	}
 }
